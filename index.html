@@ -3,48 +3,108 @@
 <head>
     <meta charset="UTF-8">
     <title>CRM con IndexedDB - Proyecto para alumnos</title>
-    <style>
-        body { font-family: Arial, sans-serif; margin: 2em; }
-        input, button { padding: 0.5em; margin: 0.2em 0; width: 100%; }
-        input:focus { border-color: blue; outline: none; background: #e7f0ff; }
-        /* Implementar estilos para campos válidos e inválidos */
-        /* .valid { border-color: green; background: #e6ffe6; } */
-        /* .invalid { border-color: red; background: #ffe6e6; } */
-        button:disabled { background: #ccc; cursor: not-allowed; }
-        ul { list-style: none; padding: 0; }
-        li { padding: 0.5em; border-bottom: 1px solid #ccc; display: flex; justify-content: space-between; align-items: center; }
-        li span { flex-grow: 1; }
-        .actions button { margin-left: 0.5em; }
-    </style>
+    <link rel="stylesheet" href="css/styles.css">
 </head>
 <body>
 
-<h1>CRM con IndexedDB - Proyecto para alumnos</h1>
+    <div class="container">
+        <header>
+            <h1>CRM - Gestión de Clientes</h1>
+            <p>Administra tus clientes de forma eficiente</p>
+        </header>
 
-<form id="client-form" autocomplete="off">
-    <label>Nombre completo:</label>
-    <input id="name" name="name" type="text" placeholder="Nombre completo" required>
-    <!-- TODO: Añadir validación en evento 'onblur' usando expresiones regulares -->
-    
-    <label>Email:</label>
-    <input id="email" name="email" type="email" placeholder="ejemplo@dominio.com" required>
-    <!-- TODO: Añadir validación en evento 'onblur' usando expresiones regulares -->
-    
-    <label>Teléfono:</label>
-    <input id="phone" name="phone" type="text" placeholder="123-456-7890" required>
-    <!-- TODO: Añadir validación en evento 'onblur' usando expresiones regulares -->
+        <div class="content">
+            <!-- Formulario -->
+            <div class="form-section">
+                <h2>Agregar Cliente</h2>
+                <div class="success-message" id="success-message">
+                    ¡Cliente guardado exitosamente!
+                </div>
+                <form id="client-form">
+                    <div class="form-group">
+                        <label for="name">Nombre *</label>
+                        <input type="text" id="name" name="name" placeholder="Ej: Pablo Fernández" required>
+                        <div class="error-message" id="error-name">El nombre debe tener al menos 3 caracteres</div>
+                    </div>
 
-    <button id="add-btn" type="submit" disabled>
-        Agregar Cliente
-    </button>
-    <!-- TODO: Habilitar botón solo si todos los campos son válidos -->
-</form>
+                    <div class="form-group">
+                        <label for="email">Email *</label>
+                        <input type="email" id="email" name="email" placeholder="Ej: org@ejemplo.com" required>
+                        <div class="error-message" id="error-email">Email inválido</div>
+                    </div>
 
-<h2>Listado de Clientes</h2>
-<ul id="client-list">
-    <!-- TODO: Mostrar datos almacenados en IndexedDB dinámicamente -->
-</ul>
+                    <div class="form-group">
+                        <label for="phone">Teléfono *</label>
+                        <input type="tel" id="phone" name="phone" placeholder="Ej: 123456789" required>
+                        <div class="error-message" id="error-phone">Teléfono inválido (solo números, 7-15 dígitos)</div>
+                    </div>
 
+                    <div class="form-group">
+                        <label for="company">Empresa</label>
+                        <input type="text" id="company" name="company" placeholder="Ej: Empresa XYZ">
+                    </div>
+
+                    <button type="submit" id="add-btn" class="btn" disabled>Agregar Cliente</button>
+                </form>
+            </div>
+
+            <!-- Tabla de clientes -->
+            <div class="table-section">
+                <h2>Mis Clientes</h2>
+                <div id="clients-container">
+                    <div class="empty-message">No hay clientes registrados aún</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de confirmación de eliminación -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Confirmar eliminación</div>
+            <p>¿Estás seguro de que deseas eliminar este cliente?</p>
+            <div class="modal-buttons">
+                <button class="btn-confirm" id="confirm-delete">Eliminar</button>
+                <button class="btn-cancel" id="cancel-delete">Cancelar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de edición -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">Editar Cliente</div>
+            <form id="edit-form">
+                <div class="form-group">
+                    <label for="edit-name">Nombre *</label>
+                    <input type="text" id="edit-name" required>
+                    <div class="error-message" id="error-edit-name">El nombre debe tener al menos 3 caracteres</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-email">Email *</label>
+                    <input type="email" id="edit-email" required>
+                    <div class="error-message" id="error-edit-email">Email inválido</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-phone">Teléfono *</label>
+                    <input type="tel" id="edit-phone" required>
+                    <div class="error-message" id="error-edit-phone">Teléfono inválido (solo números, 7-15 dígitos)</div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-company">Empresa</label>
+                    <input type="text" id="edit-company">
+                </div>
+
+                <div class="modal-buttons">
+                    <button type="submit" class="btn-confirm">Guardar Cambios</button>
+                    <button type="button" class="btn-cancel" id="cancel-edit">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </div>
 <script src="js/crm-indexeddb.js"></script>
 
 </body>
